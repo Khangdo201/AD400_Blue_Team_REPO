@@ -101,3 +101,36 @@
   outline: 3px solid var(--color-accent-yellow);
   outline-offset: 2px;
 }
+/* Responsive offer form */
+@media (max-width: 768px) {
+  .offer-form {
+    padding: 1.5rem;
+  }
+
+  .offer-form__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  .offer-form__field {
+    min-width: 0;
+  }
+
+  .offer-form__input {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .offer-form__actions {
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  .offer-form__submit,
+  .offer-form__cancel {
+    width: 100%;
+    padding: 0.75rem 1rem;
+  }
+}

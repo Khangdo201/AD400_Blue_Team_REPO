@@ -21,3 +21,19 @@
   padding: 0;
   list-style: none;
 }
+/* Responsive dashboard */
+@media (max-width: 768px) {
+  .dashboard {
+    padding: 1.5rem 1rem 2rem;
+  }
+
+  .dashboard__steps {
+    margin-top: 2rem;
+  }
+
+  .dashboard__step-list {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+}

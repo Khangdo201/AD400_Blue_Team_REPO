@@ -14,3 +14,17 @@
   margin-bottom: 2rem;
   color: var(--color-text-muted);
 }
+/* Responsive add offer page */
+@media (max-width: 768px) {
+  .add-offer {
+    padding: 1.5rem 1rem 2rem;
+  }
+
+  .add-offer__title {
+    font-size: 1.75rem;
+  }
+
+  .add-offer__subtitle {
+    margin-bottom: 1.5rem;
+  }
+}

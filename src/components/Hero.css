@@ -44,3 +44,23 @@
   outline: 3px solid var(--color-accent-yellow);
   outline-offset: 2px;
 }
+/* Responsive hero */
+@media (max-width: 768px) {
+  .hero__eyebrow {
+    margin-bottom: 1rem;
+  }
+
+  .hero__card {
+    padding: 1.5rem;
+  }
+
+  .hero__subtitle {
+    margin-top: 1rem;
+  }
+
+  .hero__button {
+    margin-top: 1.5rem;
+    padding: 0.75rem 1rem;
+    width: 100%;
+  }
+}
