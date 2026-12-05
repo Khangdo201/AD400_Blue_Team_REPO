@@ -1,0 +1,17 @@
+ALTER TABLE public.offers
+  ADD COLUMN annual_bonus numeric(12, 2) CHECK (annual_bonus >= 0),
+  ADD COLUMN annual_bonus_percent numeric(7, 2) CHECK (annual_bonus_percent >= 0),
+  ADD COLUMN annual_bonus_details text,
+  ADD COLUMN equity_type text,
+  ADD COLUMN equity_quantity integer CHECK (equity_quantity >= 0),
+  ADD COLUMN equity_grant_value numeric(12, 2) CHECK (equity_grant_value >= 0),
+  ADD COLUMN equity_vesting_months integer CHECK (equity_vesting_months >= 0),
+  ADD COLUMN equity_cliff_months integer CHECK (equity_cliff_months >= 0),
+  ADD COLUMN equity_details text,
+  ADD COLUMN pto_unlimited boolean,
+  ADD COLUMN pto_details text,
+  ADD COLUMN employer_match_details text,
+  ADD COLUMN healthcare_details text,
+  ADD COLUMN work_arrangement_details text,
+  ADD COLUMN work_life_balance_details text,
+  ADD CONSTRAINT offers_unlimited_pto_no_days CHECK (pto_unlimited IS NOT TRUE OR pto_days IS NULL);

@@ -1,3 +1,5 @@
+import { handlePriorities } from './priorities.js'
+
 const fields = {
   companyName: 'company_name',
   jobTitle: 'job_title',
@@ -9,6 +11,21 @@ const fields = {
   employerMatch: 'employer_match',
   workArrangement: 'work_arrangement',
   learningOpportunities: 'learning_opportunities',
+  annualBonus: 'annual_bonus',
+  annualBonusPercent: 'annual_bonus_percent',
+  annualBonusDetails: 'annual_bonus_details',
+  equityType: 'equity_type',
+  equityQuantity: 'equity_quantity',
+  equityGrantValue: 'equity_grant_value',
+  equityVestingMonths: 'equity_vesting_months',
+  equityCliffMonths: 'equity_cliff_months',
+  equityDetails: 'equity_details',
+  ptoUnlimited: 'pto_unlimited',
+  ptoDetails: 'pto_details',
+  employerMatchDetails: 'employer_match_details',
+  healthcareDetails: 'healthcare_details',
+  workArrangementDetails: 'work_arrangement_details',
+  workLifeBalanceDetails: 'work_life_balance_details',
 }
 
 const selection = `
@@ -17,13 +34,22 @@ const selection = `
   first_year_equity::float8 AS "firstYearEquity", pto_days AS "ptoDays",
   sick_leave_days AS "sickLeaveDays", employer_match::float8 AS "employerMatch",
   work_arrangement AS "workArrangement", learning_opportunities AS "learningOpportunities",
+  annual_bonus::float8 AS "annualBonus", annual_bonus_percent::float8 AS "annualBonusPercent",
+  annual_bonus_details AS "annualBonusDetails",
+  equity_type AS "equityType", equity_quantity AS "equityQuantity",
+  equity_grant_value::float8 AS "equityGrantValue",
+  equity_vesting_months AS "equityVestingMonths", equity_cliff_months AS "equityCliffMonths",
+  equity_details AS "equityDetails", pto_unlimited AS "ptoUnlimited",
+  pto_details AS "ptoDetails", employer_match_details AS "employerMatchDetails",
+  healthcare_details AS "healthcareDetails", work_arrangement_details AS "workArrangementDetails",
+  work_life_balance_details AS "workLifeBalanceDetails",
   created_at AS "createdAt", updated_at AS "updatedAt"
 `
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const required = ['companyName', 'jobTitle', 'salary']
-const money = ['salary', 'signingBonus', 'firstYearEquity', 'employerMatch']
-const integer = ['ptoDays', 'sickLeaveDays']
+const money = ['salary', 'signingBonus', 'firstYearEquity', 'employerMatch', 'annualBonus', 'annualBonusPercent', 'equityGrantValue']
+const integer = ['ptoDays', 'sickLeaveDays', 'equityQuantity', 'equityVestingMonths', 'equityCliffMonths']
 
 function validate(input, partial) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) return null
@@ -36,13 +62,16 @@ function validate(input, partial) {
       if (required.includes(key)) return null
       result[key] = null
     } else if (money.includes(key)) {
-      const max = key === 'employerMatch' ? 100 : 9999999999.99
+      const max = key === 'employerMatch' ? 100 : key === 'annualBonusPercent' ? 99999.99 : 9999999999.99
       if (typeof value !== 'number' || !Number.isFinite(value) ||
           value < 0 || value > max || Math.round(value * 100) / 100 !== value ||
           (key === 'salary' && value === 0)) return null
       result[key] = value
     } else if (integer.includes(key)) {
       if (!Number.isInteger(value) || value < 0 || value > 2147483647) return null
+      result[key] = value
+    } else if (key === 'ptoUnlimited') {
+      if (typeof value !== 'boolean') return null
       result[key] = value
     } else if (typeof value !== 'string' || value.length > 10000) {
       return null
@@ -56,6 +85,7 @@ function validate(input, partial) {
       result[key] = value
     }
   }
+  if (result.ptoUnlimited === true && result.ptoDays != null) return null
   return result
 }
 
@@ -68,7 +98,7 @@ export function createOffersHandler({ query, verifyToken, allowedOrigins }) {
     }
     if (origin) headers['Access-Control-Allow-Origin'] = origin
     headers['Access-Control-Allow-Headers'] = 'Authorization, Content-Type'
-    headers['Access-Control-Allow-Methods'] = 'GET, POST, PATCH, DELETE, OPTIONS'
+    headers['Access-Control-Allow-Methods'] = 'GET, POST, PUT, PATCH, DELETE, OPTIONS'
     const respond = (body, status = 200) => Response.json(body, { status, headers })
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers })
 
@@ -87,6 +117,33 @@ export function createOffersHandler({ query, verifyToken, allowedOrigins }) {
     if (!userId) return respond({ error: 'Unauthorized' }, 401)
 
     const url = new URL(request.url)
+    if (/^\/priorities\/?$/.test(url.pathname)) {
+      try {
+        return await handlePriorities({ request, userId, respond, query })
+      } catch (error) {
+        console.error('Priorities request failed', error.code || error.name)
+        return respond({ error: 'Internal server error' }, 500)
+      }
+    }
+    if (/^\/comparisons\/?$/.test(url.pathname)) {
+      if (request.method !== 'GET') return respond({ error: 'Method not allowed' }, 405)
+      const ids = url.searchParams.getAll('offerId').map((id) => id.toLowerCase())
+      if (ids.length !== 2 || ids.some((id) => !uuid.test(id)) || ids[0] === ids[1]) {
+        return respond({ error: 'Provide two distinct offer IDs' }, 400)
+      }
+      try {
+        const result = await query(
+          `SELECT ${selection} FROM public.offers WHERE user_id = $1 AND id = ANY($2::uuid[])`,
+          [userId, ids],
+        )
+        if (result.rows.length !== 2) return respond({ error: 'Not found' }, 404)
+        const offers = ids.map((id) => result.rows.find((row) => row.id === id))
+        return respond({ offers })
+      } catch (error) {
+        console.error('Comparison request failed', error.code || error.name)
+        return respond({ error: 'Internal server error' }, 500)
+      }
+    }
     const match = /^\/offers(?:\/([^/]+))?\/?$/.exec(url.pathname)
     if (!match) return respond({ error: 'Not found' }, 404)
     const id = match[1]
@@ -148,6 +205,9 @@ export function createOffersHandler({ query, verifyToken, allowedOrigins }) {
       }
       return respond({ error: 'Method not allowed' }, 405)
     } catch (error) {
+      if (error.code === '23514' && error.constraint === 'offers_unlimited_pto_no_days') {
+        return respond({ error: 'Unlimited PTO cannot have a day count' }, 400)
+      }
       console.error('Offers request failed', error.code || error.name)
       return respond({ error: 'Internal server error' }, 500)
     }
