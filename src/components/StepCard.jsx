@@ -1,13 +1,22 @@
 import './StepCard.css'
 
-export default function StepCard({ step, title, description }) {
+export default function StepCard({ step, title, description, onClick}) {
   return (
     <li className="step-card">
+      <button
+      type='button'
+      className='step-card-button'
+      onClick={onClick}
+    
+      >
+        
       <span className="step-card__badge" aria-hidden="true">
         {step}
       </span>
-      <h3 className="step-card__title">{title}</h3>
-      <p className="step-card__description">{description}</p>
+      <span className="step-card__title">{title}</span>
+      <span className="step-card__description">{description}</span>
+
+      </button>
     </li>
   )
 }

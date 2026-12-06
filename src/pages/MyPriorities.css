@@ -1,0 +1,141 @@
+/* My Priorities Page */
+
+.priorities-page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 24px;
+}
+
+.priorities-page h2 {
+    font-size: 26px;
+    color: #14202b;
+    margin-bottom: 8px;
+}
+
+.priorities-description {
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 24px;
+}
+
+.priorities-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 24px;
+    padding: 32px;
+}
+
+.priority-row {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 28px;
+}
+
+.priority-row:last-child {
+    margin-bottom: 0;
+}
+
+.priority-row label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #14202b;
+}
+
+.priority-slider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.priority-slider span {
+    font-size: 12px;
+    color: #64748b;
+}
+
+.priority-slider input {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    height: 8px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.priority-slider input::-webkit-slider-thumb {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    background: white;
+    border: 1px solid #087f78;
+    border-radius: 50%;
+}
+
+.priority-slider input::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    background: white;
+    border: 1px solid #076544;
+    border-radius: 50%;
+}
+
+.save-priorities {
+    background: #093522;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 28px;
+    font-weight: 600;
+    margin-top: 24px;
+    cursor: pointer;
+}
+
+.save-priorities:hover {
+    background: #087f58;
+}
+
+.save-message {
+    color: #065728;
+    font-size: 14px;
+    margin-top: 12px;
+}
+
+.priority-slider input:focus-visible,
+.save-priorities:focus-visible {
+    outline: 2px solid #043f22;
+    outline-offset: 4px;
+}
+
+.priority-buttons {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 24px;
+}
+
+/* Tablet */
+
+@media (max-width: 768px) {
+    .priority-row {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .priorities-card {
+        padding: 20px;
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 480px) {
+    .priorities-page {
+        padding: 20px 16px;
+    }
+
+    .save-priorities {
+        width: 100%;
+    }
+}

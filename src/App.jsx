@@ -4,6 +4,7 @@ import AddOffer from './pages/AddOffer'
 import Dashboard from './pages/Dashboard'
 import MyOffers from './pages/MyOffers'
 import { mockOffers } from './test/mockOffers'
+import MyPriorities from './pages/MyPriorities'
 
 const SAVED_OFFERS = mockOffers.map((mock, index) => ({
   ...mock.expected,
@@ -59,6 +60,10 @@ export default function App() {
     setSelectedOffer(null)
   }
 
+  if (page === 'priorities') {
+    return < MyPriorities onNavigate={navigate} />
+  }
+
   if (page === 'add-offer') {
     return (
       <AddOffer
@@ -96,5 +101,7 @@ export default function App() {
       onAddOffer={addOffer}
       offers={offers}
     />
+
+
   )
 }

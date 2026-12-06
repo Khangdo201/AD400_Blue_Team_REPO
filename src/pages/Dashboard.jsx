@@ -3,10 +3,28 @@ import NavBar from '../components/NavBar'
 import StepCard from '../components/StepCard'
 import './Dashboard.css'
 
-const STEPS = [
-  { title: 'Add Offer', description: 'Enter compensation and benefits.' },
-  { title: 'View My Offers', description: 'Review and manage saved offers.' },
-  { title: 'Set Priorities', description: 'Choose what matters most to you.' },
+const STEPS =[
+
+ {
+  title: 'Add Offer' ,
+  description: 'Enter compensation and benefits.',
+  page: 'Add Offer' ,
+
+ },
+ {
+  title: 'View My Offers' ,
+  description: 'Review and manage saved offers.',
+  page: 'offers' ,
+
+ },
+
+ {
+  title: 'Set Priorities' ,
+  description: 'Choose what matters most to you.',
+  page: 'priorities' ,
+
+ },
+
 ]
 
 export default function Dashboard({ onAddOffer, onNavigate }) {
@@ -20,9 +38,30 @@ export default function Dashboard({ onAddOffer, onNavigate }) {
             Everything you need to decide
           </h2>
           <ol className="dashboard__step-list" aria-label="Steps">
-            {STEPS.map((step, index) => (
-              <StepCard key={step.title} step={index + 1} {...step} />
-            ))}
+
+          {STEPS.map(( step , index) => (
+            <StepCard 
+            key={ step.title}
+            step={index + 1}
+            title={step.title}
+            description={step.description}
+            onClick={() =>
+            step.page === 'Add Offer'
+            ? onAddOffer()
+            : onNavigate(step.page)
+            }
+            
+            
+            
+            
+            />
+
+
+          ))}
+
+
+            
+          
           </ol>
         </section>
       </main>
