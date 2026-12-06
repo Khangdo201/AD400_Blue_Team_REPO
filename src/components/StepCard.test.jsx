@@ -14,7 +14,7 @@ describe('StepCard', () => {
 
     expect(screen.getByText('1')).toBeInTheDocument()
     expect(
-      screen.getByRole('heading', { level: 3, name: 'Add Offer' }),
+      screen.getByRole('button', { name: /Add Offer/i })
     ).toBeInTheDocument()
     expect(
       screen.getByText('Enter compensation and benefits.'),

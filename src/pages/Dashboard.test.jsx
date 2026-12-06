@@ -1,3 +1,4 @@
+
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
@@ -36,9 +37,19 @@ describe('Dashboard', () => {
     const items = within(list).getAllByRole('listitem')
 
     expect(items).toHaveLength(3)
+
     expect(
-      items.map((item) => within(item).getByRole('heading').textContent),
-    ).toEqual(['Add Offer', 'View My Offers', 'Set Priorities'])
+      within(items[0]).getByRole('button', { name: /^Add Offer/i })
+    ).toBeInTheDocument()
+
+    expect(
+      within(items[1]).getByRole('button', { name: /^View My Offers/i })
+    ).toBeInTheDocument()
+
+    expect(
+      within(items[2]).getByRole('button', { name: /^Set Priorities/i })
+    ).toBeInTheDocument()
+
     expect(within(items[0]).getByText('Enter compensation and benefits.')).toBeInTheDocument()
     expect(within(items[1]).getByText('Review and manage saved offers.')).toBeInTheDocument()
     expect(within(items[2]).getByText('Choose what matters most to you.')).toBeInTheDocument()

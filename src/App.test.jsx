@@ -75,7 +75,10 @@ describe('App', () => {
     renderWithRouter(<App />, { route: '/priorities' })
 
     expect(
-      screen.getByRole('heading', { level: 1, name: 'My Priorities' }),
+      screen.getByRole('heading', {
+  level: 2,
+  name: 'What matters most to you?'
+})
     ).toBeInTheDocument()
   })
 
