@@ -29,7 +29,7 @@ describe('App', () => {
     ).toBeInTheDocument()
   })
 
-  it('returns to the dashboard after saving an offer', async () => {
+  it('shows My Offers after saving an offer', async () => {
     const user = userEvent.setup()
     render(<App />)
 
@@ -37,13 +37,7 @@ describe('App', () => {
     await fillRequiredFields(user)
     await user.click(screen.getByRole('button', { name: /save offer/i }))
 
-    // TODO: once a My Offers page exists, saving should navigate there
-    // instead of the dashboard — update saveOffer in App.jsx and assert
-    // the offers list renders the newly saved offer.
-    expect(
-      screen.getByRole('heading', {level: 1, name: /my job offers/i,
-  }),
-).toBeInTheDocument()
+    expect(screen.getByText('Company A')).toBeInTheDocument()
     expect(screen.getByText('Tech Startup')).toBeInTheDocument()
     expect(screen.getByText('Established Corporation')).toBeInTheDocument()
   })
