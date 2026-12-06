@@ -5,6 +5,7 @@ import Dashboard from './pages/Dashboard'
 import MyOffers from './pages/MyOffers'
 import Priorities from './pages/Priorities'
 import { mockOffers } from './test/mockOffers'
+import MyPriorities from './pages/MyPriorities'
 
 const SAVED_OFFERS = mockOffers.map((mock, index) => ({
   ...mock.expected,
