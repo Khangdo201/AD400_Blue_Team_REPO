@@ -1,8 +1,9 @@
-
 import { useState } from 'react'
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
 import AddOffer from './pages/AddOffer'
 import Dashboard from './pages/Dashboard'
 import MyOffers from './pages/MyOffers'
+import Priorities from './pages/Priorities'
 import { mockOffers } from './test/mockOffers'
 
 const SAVED_OFFERS = mockOffers.map((mock, index) => ({
@@ -11,19 +12,17 @@ const SAVED_OFFERS = mockOffers.map((mock, index) => ({
 }))
 
 export default function App() {
-  const [page, setPage] = useState('dashboard')
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
   const [offers, setOffers] = useState(SAVED_OFFERS)
   const [selectedOffer, setSelectedOffer] = useState(null)
   const [addingOffer, setAddingOffer] = useState(false)
+  const [prevPathname, setPrevPathname] = useState(pathname)
 
-  function navigate(nextPage) {
-    setPage(nextPage)
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname)
     setSelectedOffer(null)
     setAddingOffer(false)
-  }
-
-  function addOffer() {
-    setPage('add-offer')
   }
 
   function saveNewOffer(offer) {
@@ -31,7 +30,7 @@ export default function App() {
       ...previous,
       { ...offer, id: crypto.randomUUID() },
     ])
-    navigate('offers')
+    navigate('/offers')
   }
 
   function saveOffer(offer) {
@@ -59,42 +58,49 @@ export default function App() {
     setSelectedOffer(null)
   }
 
-  if (page === 'add-offer') {
-    return (
-      <AddOffer
-        onSave={saveNewOffer}
-        onCancel={() => navigate('dashboard')}
-      />
-    )
-  }
-
-  if (page === 'offers') {
-    return (
-      <MyOffers
-        offers={offers}
-        onNavigate={navigate}
-        onSelectOffer={setSelectedOffer}
-        selectedOffer={selectedOffer}
-        addingOffer={addingOffer}
-        onAddOffer={() => {
-          setSelectedOffer(null)
-          setAddingOffer(true)
-        }}
-        onSaveOffer={saveOffer}
-        onDeleteOffer={deleteOffer}
-        onCancelEdit={() => {
-          setSelectedOffer(null)
-          setAddingOffer(false)
-        }}
-      />
-    )
-  }
-
   return (
-    <Dashboard
-      onNavigate={navigate}
-      onAddOffer={addOffer}
-      offers={offers}
-    />
+    <Routes>
+      <Route
+        path="/"
+        element={
+          <Dashboard
+            onAddOffer={() => navigate('/offers/new')}
+            offers={offers}
+          />
+        }
+      />
+      <Route
+        path="/offers"
+        element={
+          <MyOffers
+            offers={offers}
+            onSelectOffer={setSelectedOffer}
+            selectedOffer={selectedOffer}
+            addingOffer={addingOffer}
+            onAddOffer={() => {
+              setSelectedOffer(null)
+              setAddingOffer(true)
+            }}
+            onSaveOffer={saveOffer}
+            onDeleteOffer={deleteOffer}
+            onCancelEdit={() => {
+              setSelectedOffer(null)
+              setAddingOffer(false)
+            }}
+          />
+        }
+      />
+      <Route
+        path="/offers/new"
+        element={
+          <AddOffer
+            onSave={saveNewOffer}
+            onCancel={() => navigate('/')}
+          />
+        }
+      />
+      <Route path="/priorities" element={<Priorities />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   )
 }

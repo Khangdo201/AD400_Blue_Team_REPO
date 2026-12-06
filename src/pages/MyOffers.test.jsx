@@ -1,6 +1,7 @@
-import { render, screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { renderWithRouter } from '../test/renderWithRouter'
 import {
   establishedCorpOffer,
   techStartupOffer,
@@ -11,7 +12,7 @@ const OFFERS = [techStartupOffer, establishedCorpOffer]
 
 describe('MyOffers', () => {
   it('renders the navigation with My Offers active', () => {
-    render(<MyOffers offers={OFFERS} />)
+    renderWithRouter(<MyOffers offers={OFFERS} />, { route: '/offers' })
     expect(screen.getByRole('link', { name: 'My Offers' })).toHaveAttribute(
       'aria-current',
       'page',
@@ -19,7 +20,7 @@ describe('MyOffers', () => {
   })
 
   it('lists each saved offer with its company name', () => {
-    render(<MyOffers offers={OFFERS} />)
+    renderWithRouter(<MyOffers offers={OFFERS} />)
     const list = screen.getByRole('list', { name: /saved offers/i })
     const items = within(list).getAllByRole('listitem')
 
@@ -38,7 +39,7 @@ describe('MyOffers', () => {
   it('calls onSelectOffer with the clicked offer', async () => {
     const user = userEvent.setup()
     const onSelectOffer = vi.fn()
-    render(<MyOffers offers={OFFERS} onSelectOffer={onSelectOffer} />)
+    renderWithRouter(<MyOffers offers={OFFERS} onSelectOffer={onSelectOffer} />)
 
     await user.click(
       screen.getByRole('button', { name: /established corporation/i }),
@@ -49,7 +50,7 @@ describe('MyOffers', () => {
   })
 
   it('tells the user to add an offer when none are saved', () => {
-    render(<MyOffers offers={[]} />)
+    renderWithRouter(<MyOffers offers={[]} />)
 
     expect(
       screen.getByText(/haven't saved any offers yet/i),
@@ -63,7 +64,7 @@ describe('MyOffers', () => {
   it('forwards Add Offer clicks to onAddOffer', async () => {
     const user = userEvent.setup()
     const onAddOffer = vi.fn()
-    render(<MyOffers offers={OFFERS} onAddOffer={onAddOffer} />)
+    renderWithRouter(<MyOffers offers={OFFERS} onAddOffer={onAddOffer} />)
 
     await user.click(screen.getByRole('button', { name: /add offer/i }))
 

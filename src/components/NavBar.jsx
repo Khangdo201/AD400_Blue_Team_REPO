@@ -1,36 +1,25 @@
+import { Link, NavLink } from 'react-router'
 import './NavBar.css'
 
 const NAV_ITEMS = [
-  { label: 'Dashboard', href: '#dashboard' },
-  { label: 'My Offers', href: '#offers' },
-  { label: 'My Priorities', href: '#priorities' },
+  { label: 'Dashboard', to: '/', end: true },
+  { label: 'My Offers', to: '/offers' },
+  { label: 'My Priorities', to: '/priorities' },
 ]
 
-export default function NavBar({ activePage = 'Dashboard', onNavigate }) {
+export default function NavBar() {
   return (
     <header className="navbar">
-      <a className="navbar__brand" href="#dashboard">
+      <Link className="navbar__brand" to="/">
         CareerCompare
-      </a>
+      </Link>
       <nav aria-label="Main">
         <ul className="navbar__links">
-          {NAV_ITEMS.map(({ label, href }) => (
+          {NAV_ITEMS.map(({ label, to, end }) => (
             <li key={label}>
-              <a
-                className="navbar__link"
-                href={href}
-                aria-current={label === activePage ? 'page' : undefined}
-                onClick={
-                  onNavigate
-                    ? (event) => {
-                        event.preventDefault()
-                        onNavigate(href.slice(1))
-                      }
-                    : undefined
-                }
-              >
+              <NavLink className="navbar__link" to={to} end={end}>
                 {label}
-              </a>
+              </NavLink>
             </li>
           ))}
         </ul>

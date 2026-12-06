@@ -5,7 +5,7 @@ import './AddOffer.css'
 export default function AddOffer({ onSave, onCancel }) {
   return (
     <>
-      <NavBar activePage="My Offers" />
+      <NavBar />
       <main className="add-offer">
         <h1 className="add-offer__title">Add Job Offer</h1>
         <p className="add-offer__subtitle">

@@ -1,11 +1,12 @@
-import { render, screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { renderWithRouter } from '../test/renderWithRouter'
 import Dashboard from './Dashboard'
 
 describe('Dashboard', () => {
   it('renders the navigation with Dashboard active', () => {
-    render(<Dashboard />)
+    renderWithRouter(<Dashboard />)
     expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute(
       'aria-current',
       'page',
@@ -13,14 +14,14 @@ describe('Dashboard', () => {
   })
 
   it('renders the hero heading', () => {
-    render(<Dashboard />)
+    renderWithRouter(<Dashboard />)
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
       /compare your offers/i,
     )
   })
 
   it('renders the "Everything you need to decide" section', () => {
-    render(<Dashboard />)
+    renderWithRouter(<Dashboard />)
     expect(
       screen.getByRole('heading', {
         level: 2,
@@ -30,7 +31,7 @@ describe('Dashboard', () => {
   })
 
   it('renders the three steps in order', () => {
-    render(<Dashboard />)
+    renderWithRouter(<Dashboard />)
     const list = screen.getByRole('list', { name: /steps/i })
     const items = within(list).getAllByRole('listitem')
 
@@ -46,7 +47,7 @@ describe('Dashboard', () => {
   it('forwards Add Job Offer clicks to onAddOffer', async () => {
     const user = userEvent.setup()
     const onAddOffer = vi.fn()
-    render(<Dashboard onAddOffer={onAddOffer} />)
+    renderWithRouter(<Dashboard onAddOffer={onAddOffer} />)
 
     await user.click(screen.getByRole('button', { name: /add job offer/i }))
 

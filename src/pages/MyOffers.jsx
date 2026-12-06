@@ -31,12 +31,12 @@ function OfferEditor({ offer, onSave, onCancel }) {
   </section>
 }
 
-export default function MyOffers({ offers = [], onNavigate, onSelectOffer, selectedOffer, addingOffer = false, onAddOffer, onSaveOffer, onDeleteOffer, onCancelEdit }) {
+export default function MyOffers({ offers = [], onSelectOffer, selectedOffer, addingOffer = false, onAddOffer, onSaveOffer, onDeleteOffer, onCancelEdit }) {
   const editing = addingOffer || selectedOffer != null
   function confirmDelete(offer) {
     if (window.confirm(`Delete the offer from ${offer.companyName}? This cannot be undone.`)) onDeleteOffer?.(offer.id)
   }
-  return <><NavBar activePage="My Offers" onNavigate={onNavigate} />
+  return <><NavBar />
     <main className="my-offers">
       <div className="my-offers__intro"><div><span className="eyebrow">YOUR OPPORTUNITIES</span><h1 className="my-offers__title">My Job Offers<span className="my-offers__count">{offers.length}</span></h1><p className="my-offers__subtitle">A clearer view of your next career move. Review, edit, and manage your offers.</p></div>{onAddOffer && <button type="button" className="button button--primary my-offers__add" onClick={onAddOffer} aria-label="Add Offer">+ Add job offer</button>}</div>
       {editing && onSaveOffer && <OfferEditor key={selectedOffer?.id ?? 'new'} offer={selectedOffer} onSave={onSaveOffer} onCancel={onCancelEdit} />}

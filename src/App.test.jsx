@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import App from './App'
+import { renderWithRouter } from './test/renderWithRouter'
 
 async function fillRequiredFields(user) {
   await user.type(screen.getByLabelText(/company name/i), 'Company A')
@@ -11,7 +12,7 @@ async function fillRequiredFields(user) {
 
 describe('App', () => {
   it('renders the dashboard by default', () => {
-    render(<App />)
+    renderWithRouter(<App />)
 
     expect(
       screen.getByRole('heading', { name: /everything you need to decide/i }),
@@ -20,43 +21,100 @@ describe('App', () => {
 
   it('shows the add offer page when Add Job Offer is clicked', async () => {
     const user = userEvent.setup()
-    render(<App />)
+    renderWithRouter(<App />)
 
     await user.click(screen.getByRole('button', { name: /add job offer/i }))
 
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Add Job Offer' }),
+      await screen.findByRole('heading', { level: 1, name: 'Add Job Offer' }),
     ).toBeInTheDocument()
   })
 
-  it('returns to the dashboard after saving an offer', async () => {
+  it('shows My Offers after saving an offer', async () => {
     const user = userEvent.setup()
-    render(<App />)
+    renderWithRouter(<App />)
 
     await user.click(screen.getByRole('button', { name: /add job offer/i }))
     await fillRequiredFields(user)
     await user.click(screen.getByRole('button', { name: /save offer/i }))
 
-    // TODO: once a My Offers page exists, saving should navigate there
-    // instead of the dashboard — update saveOffer in App.jsx and assert
-    // the offers list renders the newly saved offer.
-    expect(
-      screen.getByRole('heading', {level: 1, name: /my job offers/i,
-  }),
-).toBeInTheDocument()
+    expect(await screen.findByText('Company A')).toBeInTheDocument()
     expect(screen.getByText('Tech Startup')).toBeInTheDocument()
     expect(screen.getByText('Established Corporation')).toBeInTheDocument()
   })
 
   it('returns to the dashboard when the form is cancelled', async () => {
     const user = userEvent.setup()
-    render(<App />)
+    renderWithRouter(<App />)
 
     await user.click(screen.getByRole('button', { name: /add job offer/i }))
-    await user.click(screen.getByRole('button', { name: /cancel/i }))
+    await user.click(await screen.findByRole('button', { name: /cancel/i }))
+
+    expect(
+      await screen.findByRole('heading', { name: /everything you need to decide/i }),
+    ).toBeInTheDocument()
+  })
+
+  it('shows My Job Offers when loaded at /offers', () => {
+    renderWithRouter(<App />, { route: '/offers' })
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: /my job offers/i }),
+    ).toBeInTheDocument()
+  })
+
+  it('shows Add Job Offer when loaded at /offers/new', () => {
+    renderWithRouter(<App />, { route: '/offers/new' })
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Add Job Offer' }),
+    ).toBeInTheDocument()
+  })
+
+  it('shows My Priorities when loaded at /priorities', () => {
+    renderWithRouter(<App />, { route: '/priorities' })
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'My Priorities' }),
+    ).toBeInTheDocument()
+  })
+
+  it('shows the dashboard for an unknown route', () => {
+    renderWithRouter(<App />, { route: '/nope' })
 
     expect(
       screen.getByRole('heading', { name: /everything you need to decide/i }),
     ).toBeInTheDocument()
+  })
+
+  it('navigates to My Offers via the nav bar', async () => {
+    const user = userEvent.setup()
+    renderWithRouter(<App />)
+
+    await user.click(screen.getByRole('link', { name: 'My Offers' }))
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /my job offers/i }),
+    ).toBeInTheDocument()
+  })
+
+  it('clears the offer editor when navigating away and back', async () => {
+    const user = userEvent.setup()
+    renderWithRouter(<App />, { route: '/offers' })
+
+    await user.click(screen.getAllByRole('button', { name: 'Edit' })[0])
+    expect(
+      await screen.findByRole('region', { name: 'Edit job offer' }),
+    ).toBeInTheDocument()
+
+    await user.click(screen.getByRole('link', { name: 'Dashboard' }))
+    await user.click(await screen.findByRole('link', { name: 'My Offers' }))
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /my job offers/i }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('region', { name: 'Edit job offer' }),
+    ).not.toBeInTheDocument()
   })
 })
