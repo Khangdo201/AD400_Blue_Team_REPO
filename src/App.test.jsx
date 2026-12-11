@@ -101,6 +101,35 @@ describe('App', () => {
     ).toBeInTheDocument()
   })
 
+  it('navigates to My Offers via the step card', async () => {
+    const user = userEvent.setup()
+    renderWithRouter(<App />)
+
+    await user.click(
+      screen.getByRole('button', { name: /^View My Offers/i }),
+    )
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /my job offers/i }),
+    ).toBeInTheDocument()
+  })
+
+  it('navigates to My Priorities via the step card', async () => {
+    const user = userEvent.setup()
+    renderWithRouter(<App />)
+
+    await user.click(
+      screen.getByRole('button', { name: /^Set Priorities/i }),
+    )
+
+    expect(
+      await screen.findByRole('heading', {
+        level: 2,
+        name: 'What matters most to you?',
+      }),
+    ).toBeInTheDocument()
+  })
+
   it('clears the offer editor when navigating away and back', async () => {
     const user = userEvent.setup()
     renderWithRouter(<App />, { route: '/offers' })
