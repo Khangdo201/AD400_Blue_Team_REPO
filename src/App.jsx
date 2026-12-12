@@ -1,11 +1,11 @@
+
 import { useState } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
 import AddOffer from './pages/AddOffer'
 import Dashboard from './pages/Dashboard'
 import MyOffers from './pages/MyOffers'
-import Priorities from './pages/Priorities'
-import { mockOffers } from './test/mockOffers'
 import MyPriorities from './pages/MyPriorities'
+import { mockOffers } from './test/mockOffers'
 
 const SAVED_OFFERS = mockOffers.map((mock, index) => ({
   ...mock.expected,
@@ -100,7 +100,7 @@ export default function App() {
           />
         }
       />
-      <Route path="/priorities" element={<Priorities />} />
+      <Route path="/priorities" element={<MyPriorities />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )
