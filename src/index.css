@@ -45,3 +45,43 @@ h3,
 p {
   margin: 0;
 }
+
+.eyebrow {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-primary-dark);
+}
+
+.button {
+  padding: 0.75rem 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button--primary {
+  background: var(--color-primary-dark);
+  color: var(--color-surface);
+}
+
+.button--primary:hover {
+  filter: brightness(0.9);
+}
+
+.button--outline {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.button--outline:hover {
+  color: var(--color-primary-dark);
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--color-accent-yellow);
+  outline-offset: 2px;
+}
