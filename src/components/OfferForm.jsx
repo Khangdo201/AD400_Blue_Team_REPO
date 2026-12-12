@@ -86,23 +86,23 @@ const FIELDS = [
   },
 ]
 
-export default function OfferForm({ onSubmit, onCancel }) {
+export default function OfferForm({ offer, onSubmit, onCancel }) {
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm({
     defaultValues: {
-      companyName: '',
-      jobTitle: '',
-      salary: '',
-      signingBonus: '',
-      firstYearEquity: '',
-      ptoDays: '',
-      sickLeaveDays: '',
-      employerMatch: '',
-      workArrangement: '',
-      learningOpportunities: '',
+      companyName: offer?.companyName ?? '',
+      jobTitle: offer?.jobTitle ?? '',
+      salary: offer?.salary ?? '',
+      signingBonus: offer?.signingBonus ?? '',
+      firstYearEquity: offer?.firstYearEquity ?? '',
+      ptoDays: offer?.ptoDays ?? '',
+      sickLeaveDays: offer?.sickLeaveDays ?? '',
+      employerMatch: offer?.employerMatch ?? '',
+      workArrangement: offer?.workArrangement ?? '',
+      learningOpportunities: offer?.learningOpportunities ?? '',
     },
   })
 
@@ -161,7 +161,7 @@ export default function OfferForm({ onSubmit, onCancel }) {
       </div>
       <div className="offer-form__actions">
         <button type="submit" className="offer-form__submit">
-          Save Offer
+          {offer ? 'Save changes' : 'Save Offer'}
         </button>
         <button
           type="button"
