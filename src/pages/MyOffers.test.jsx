@@ -25,13 +25,8 @@ describe('MyOffers', () => {
     const items = within(list).getAllByRole('listitem')
 
     expect(items).toHaveLength(2)
-    expect(
-      items.map(
-        (item) =>
-          within(item).getByRole('button', { name: new RegExp(item.querySelector('.my-offers__company').textContent, 'i') }).querySelector('.my-offers__company')
-            .textContent,
-      ),
-    ).toEqual(['Tech Startup', 'Established Corporation'])
+    expect(within(items[0]).getByText('Tech Startup')).toBeInTheDocument()
+    expect(within(items[1]).getByText('Established Corporation')).toBeInTheDocument()
     expect(within(items[0]).getByText('$120,000')).toBeInTheDocument()
     expect(within(items[1]).getByText('$135,000')).toBeInTheDocument()
   })
@@ -42,7 +37,7 @@ describe('MyOffers', () => {
     renderWithRouter(<MyOffers offers={OFFERS} onSelectOffer={onSelectOffer} />)
 
     await user.click(
-      screen.getByRole('button', { name: /established corporation/i }),
+      screen.getByRole('button', { name: /^established corporation/i }),
     )
 
     expect(onSelectOffer).toHaveBeenCalledTimes(1)
@@ -69,5 +64,91 @@ describe('MyOffers', () => {
     await user.click(screen.getByRole('button', { name: /add offer/i }))
 
     expect(onAddOffer).toHaveBeenCalledTimes(1)
+  })
+
+  it('toggles the comparison checkmark on a card', async () => {
+    const user = userEvent.setup()
+    renderWithRouter(<MyOffers offers={OFFERS} />)
+    const toggle = screen.getByRole('button', {
+      name: /select tech startup for comparison/i,
+    })
+
+    expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    expect(toggle).toHaveTextContent('Select for comparison')
+
+    await user.click(toggle)
+    expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    expect(toggle).toHaveTextContent('Selected for comparison')
+
+    await user.click(toggle)
+    expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    expect(toggle).toHaveTextContent('Select for comparison')
+  })
+
+  it('limits comparison selection to two offers', async () => {
+    const user = userEvent.setup()
+    const thirdOffer = {
+      ...techStartupOffer,
+      companyName: 'Third Company',
+      salary: 95000,
+    }
+    renderWithRouter(<MyOffers offers={[...OFFERS, thirdOffer]} />)
+
+    await user.click(
+      screen.getByRole('button', {
+        name: /select tech startup for comparison/i,
+      }),
+    )
+    await user.click(
+      screen.getByRole('button', {
+        name: /select established corporation for comparison/i,
+      }),
+    )
+    const third = screen.getByRole('button', {
+      name: /select third company for comparison/i,
+    })
+    await user.click(third)
+
+    expect(third).toHaveAttribute('aria-pressed', 'false')
+    expect(
+      screen.getByRole('button', {
+        name: /select tech startup for comparison/i,
+      }),
+    ).toHaveAttribute('aria-pressed', 'true')
+    expect(
+      screen.getByRole('button', {
+        name: /select established corporation for comparison/i,
+      }),
+    ).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('enables compare at two selections and calls onCompare', async () => {
+    const user = userEvent.setup()
+    const onCompare = vi.fn()
+    renderWithRouter(<MyOffers offers={OFFERS} onCompare={onCompare} />)
+    const compare = screen.getByRole('button', { name: /^compare/i })
+
+    expect(compare).toBeDisabled()
+
+    await user.click(
+      screen.getByRole('button', {
+        name: /select tech startup for comparison/i,
+      }),
+    )
+    expect(compare).toBeDisabled()
+
+    await user.click(
+      screen.getByRole('button', {
+        name: /select established corporation for comparison/i,
+      }),
+    )
+    expect(compare).toBeEnabled()
+
+    await user.click(compare)
+    expect(onCompare).toHaveBeenCalledTimes(1)
+    expect(onCompare).toHaveBeenCalledWith([
+      techStartupOffer,
+      establishedCorpOffer,
+    ])
   })
 })
