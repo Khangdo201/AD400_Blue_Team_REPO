@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { mockOffers } from '../test/mockOffers'
+import { establishedCorpOffer, mockOffers } from '../test/mockOffers'
 import OfferForm from './OfferForm'
 
 async function fillRequiredFields(user) {
@@ -160,6 +160,29 @@ describe('OfferForm', () => {
       screen.getByText(/salary must be greater than zero/i),
     ).toBeInTheDocument()
     expect(onSubmit).not.toHaveBeenCalled()
+  })
+
+  it('prefills fields from an existing offer and submits the updates', async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn()
+    render(<OfferForm offer={establishedCorpOffer} onSubmit={onSubmit} />)
+
+    expect(screen.getByLabelText(/company name/i)).toHaveValue(
+      'Established Corporation',
+    )
+    expect(screen.getByLabelText(/annual salary/i)).toHaveValue(135000)
+    expect(screen.getByLabelText(/pto/i)).toHaveValue(25)
+    expect(screen.getByLabelText(/work arrangement/i)).toHaveValue('Remote')
+
+    await user.clear(screen.getByLabelText(/pto/i))
+    await user.type(screen.getByLabelText(/pto/i), '26')
+    await user.click(screen.getByRole('button', { name: /save changes/i }))
+
+    expect(onSubmit).toHaveBeenCalledTimes(1)
+    expect(onSubmit.mock.calls[0][0]).toEqual({
+      ...establishedCorpOffer,
+      ptoDays: 26,
+    })
   })
 
   it('calls onCancel when Cancel is clicked', async () => {
