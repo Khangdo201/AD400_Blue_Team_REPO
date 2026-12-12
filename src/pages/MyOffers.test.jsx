@@ -44,6 +44,34 @@ describe('MyOffers', () => {
     expect(onSelectOffer).toHaveBeenCalledWith(establishedCorpOffer)
   })
 
+  it('shows the full offer form prefilled for the selected offer', async () => {
+    const user = userEvent.setup()
+    const onSaveOffer = vi.fn()
+    renderWithRouter(
+      <MyOffers
+        offers={OFFERS}
+        selectedOffer={{ ...establishedCorpOffer, id: 7 }}
+        onSaveOffer={onSaveOffer}
+        onCancelEdit={vi.fn()}
+      />,
+      { route: '/offers' },
+    )
+
+    expect(
+      screen.getByRole('region', { name: 'Edit job offer' }),
+    ).toBeInTheDocument()
+    expect(screen.getByLabelText(/pto/i)).toHaveValue(25)
+    expect(screen.getByLabelText(/learning opportunities/i)).toHaveValue(
+      establishedCorpOffer.learningOpportunities,
+    )
+
+    await user.click(screen.getByRole('button', { name: /save changes/i }))
+
+    expect(onSaveOffer).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 7, ptoDays: 25 }),
+    )
+  })
+
   it('tells the user to add an offer when none are saved', () => {
     renderWithRouter(<MyOffers offers={[]} />)
 

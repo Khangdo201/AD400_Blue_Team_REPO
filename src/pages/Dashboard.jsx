@@ -1,33 +1,35 @@
+import { useNavigate } from 'react-router'
 import Hero from '../components/Hero'
 import NavBar from '../components/NavBar'
 import StepCard from '../components/StepCard'
 import './Dashboard.css'
 
-const STEPS =[
+const STEPS = [
 
  {
   title: 'Add Offer' ,
   description: 'Enter compensation and benefits.',
-  page: 'Add Offer' ,
+  to: '/offers/new' ,
 
  },
  {
   title: 'View My Offers' ,
   description: 'Review and manage saved offers.',
-  page: 'offers' ,
+  to: '/offers' ,
 
  },
 
  {
   title: 'Set Priorities' ,
   description: 'Choose what matters most to you.',
-  page: 'priorities' ,
+  to: '/priorities' ,
 
  },
 
 ]
 
 export default function Dashboard({ onAddOffer }) {
+  const navigate = useNavigate()
   return (
     <>
       <NavBar />
@@ -45,23 +47,13 @@ export default function Dashboard({ onAddOffer }) {
             step={index + 1}
             title={step.title}
             description={step.description}
-            onClick={() =>
-            step.page === 'Add Offer'
-            ? onAddOffer()
-            : onNavigate(step.page)
-            }
-            
-            
-            
-            
+            onClick={() => navigate(step.to)}
             />
 
 
           ))}
 
 
-            
-          
           </ol>
         </section>
       </main>

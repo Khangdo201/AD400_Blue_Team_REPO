@@ -69,7 +69,7 @@
     width: 18px;
     height: 18px;
     background: white;
-    border: 1px solid #087f78;
+    border: 1px solid #105531;
     border-radius: 50%;
 }
 
@@ -77,12 +77,12 @@
     width: 18px;
     height: 18px;
     background: white;
-    border: 1px solid #076544;
+    border: 1px solid ;
     border-radius: 50%;
 }
 
 .save-priorities {
-    background: #093522;
+    background: #105531;
     color: white;
     border: none;
     border-radius: 10px;
@@ -93,18 +93,18 @@
 }
 
 .save-priorities:hover {
-    background: #087f58;
+    background: #105531;
 }
 
 .save-message {
-    color: #065728;
+    color: #010302;
     font-size: 14px;
     margin-top: 12px;
 }
 
 .priority-slider input:focus-visible,
 .save-priorities:focus-visible {
-    outline: 2px solid #043f22;
+    outline: 2px solid #105531;
     outline-offset: 4px;
 }
 
